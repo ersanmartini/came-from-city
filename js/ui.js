@@ -73,11 +73,13 @@ const UI = {
 
   drawPreview(g) {
     const c = this.$('preview-canvas').getContext('2d');
+    c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, 96, 120);
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(0, 0, 96, 120);
     const app = g === 'girl'
       ? { skin: '#f5cfa8', hair: '#7a4a2a', color: '#e08bb0', gender: 'female' }
       : { skin: '#f0c8a0', hair: '#2c2620', color: '#4a6fa5', gender: 'male' };
-    World.drawCharacter(c, 32, 30, 'down', false, 1, app);
+    Sprites.drawChar(c, 12, 10, app, 6, false);
   },
 
   show(name) {
@@ -128,9 +130,11 @@ const UI = {
 
   drawPortrait(npc) {
     const c = this.$('portrait').getContext('2d');
+    c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, 96, 96);
     c.fillStyle = '#5a4d80'; c.fillRect(0, 0, 96, 96);
-    World.drawCharacter(c, 32, 22, 'down', false, 1, { skin: npc.skin, hair: npc.hair, color: npc.color, gender: npc.gender });
+    c.fillStyle = '#4a3f66'; c.fillRect(0, 78, 96, 18);
+    Sprites.drawChar(c, 12, 0, { skin: npc.skin, hair: npc.hair, color: npc.color, gender: npc.gender }, 6, false);
   },
 
   openDialog(npcId) {
