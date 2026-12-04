@@ -90,7 +90,7 @@ const GOSSIP = [
 const NPCS = {
   milo: {
     id: 'milo', name: 'Milo', gender: 'male', age: 26, job: 'Blacksmith', romance: 'male',
-    color: '#b0552f', hair: '#3d2b1f', skin: '#e8b48c', voice: { pitch: 0.75, rate: 1.05 },
+    color: '#b0552f', hair: '#3d2b1f', skin: '#e8b48c', voice: { pitch: 0.72, rate: 1.05, archetype: 'youngMale' },
     home: { x: 14, y: 8 }, wander: [[30, 18], [34, 22], [26, 22], [38, 18]],
     greet: [
       "New face! You must be the one who left the big city. I'm Milo — I hit hot metal for a living.",
@@ -133,7 +133,7 @@ const NPCS = {
 
   theo: {
     id: 'theo', name: 'Theo', gender: 'male', age: 24, job: 'Librarian', romance: 'male',
-    color: '#4a6fa5', hair: '#2c2620', skin: '#f0c8a0', voice: { pitch: 0.9, rate: 0.95 },
+    color: '#4a6fa5', hair: '#2c2620', skin: '#f0c8a0', voice: { pitch: 0.95, rate: 0.92, archetype: 'youngMale' },
     home: { x: 24, y: 8 }, wander: [[31, 17], [33, 21], [29, 21], [35, 19]],
     greet: [
       "Oh! Hello. You're the newcomer from the city, aren't you? I'm Theo. I run the little library.",
@@ -176,7 +176,7 @@ const NPCS = {
 
   sam: {
     id: 'sam', name: 'Sam', gender: 'male', age: 27, job: 'Musician', romance: 'male',
-    color: '#7a5fb0', hair: '#5a3a26', skin: '#d9a06e', voice: { pitch: 0.85, rate: 1.1 },
+    color: '#7a5fb0', hair: '#5a3a26', skin: '#d9a06e', voice: { pitch: 0.85, rate: 1.12, archetype: 'youngMale' },
     home: { x: 42, y: 10 }, wander: [[32, 23], [36, 20], [28, 19], [40, 22]],
     greet: [
       "Hey hey! You're the city transplant! I'm Sam — I play guitar by the pond most evenings.",
@@ -219,7 +219,7 @@ const NPCS = {
 
   lily: {
     id: 'lily', name: 'Lily', gender: 'female', age: 25, job: 'Florist', romance: 'female',
-    color: '#e08bb0', hair: '#7a4a2a', skin: '#f5cfa8', voice: { pitch: 1.35, rate: 1.0 },
+    color: '#e08bb0', hair: '#7a4a2a', skin: '#f5cfa8', voice: { pitch: 1.4, rate: 1.0, archetype: 'youngFemale' },
     home: { x: 14, y: 8 }, wander: [[30, 19], [35, 22], [27, 21], [37, 19]],
     greet: [
       "Hello, dear! You're the one who moved from the big city! I'm Lily — I grow the flowers by the plaza.",
@@ -262,7 +262,7 @@ const NPCS = {
 
   maya: {
     id: 'maya', name: 'Maya', gender: 'female', age: 23, job: 'Veterinarian', romance: 'female',
-    color: '#4aa88a', hair: '#3a2a20', skin: '#e8b48c', voice: { pitch: 1.25, rate: 1.05 },
+    color: '#4aa88a', hair: '#3a2a20', skin: '#e8b48c', voice: { pitch: 1.3, rate: 1.05, archetype: 'youngFemale' },
     home: { x: 24, y: 8 }, wander: [[31, 18], [34, 22], [28, 22], [36, 18]],
     greet: [
       "Hi! You're the city newcomer, right? I'm Maya — I look after every animal in the village.",
@@ -305,7 +305,7 @@ const NPCS = {
 
   jade: {
     id: 'jade', name: 'Jade', gender: 'female', age: 24, job: 'Artist', romance: 'female',
-    color: '#d4a03a', hair: '#20242e', skin: '#f0c8a0', voice: { pitch: 1.4, rate: 1.05 },
+    color: '#d4a03a', hair: '#20242e', skin: '#f0c8a0', voice: { pitch: 1.45, rate: 1.05, archetype: 'youngFemale' },
     home: { x: 42, y: 10 }, wander: [[33, 20], [30, 23], [37, 21], [35, 17]],
     greet: [
       "Oh! The city person! I'm Jade — I paint the village. You're my newest subject, by the way.",
@@ -348,7 +348,7 @@ const NPCS = {
 
   marla: {
     id: 'marla', name: 'Marla', gender: 'female', age: 48, job: 'Shopkeeper', romance: null,
-    color: '#8a5aa0', hair: '#888888', skin: '#e8b48c', voice: { pitch: 1.1, rate: 1.0 },
+    color: '#8a5aa0', hair: '#888888', skin: '#e8b48c', voice: { pitch: 1.15, rate: 1.0, archetype: 'shopFemale' },
     home: { x: 50, y: 6 }, wander: [[32, 20], [33, 20], [31, 20]], shopkeeper: true,
     greet: [
       "Welcome to Marla's Market! I'm Marla. Everything's fresh, except my jokes.",
@@ -378,7 +378,7 @@ const NPCS = {
 
   tom: {
     id: 'tom', name: 'Elder Tom', gender: 'male', age: 72, job: 'Village elder', romance: null,
-    color: '#6a7a8a', hair: '#dddddd', skin: '#e8b48c', voice: { pitch: 0.65, rate: 0.85 },
+    color: '#6a7a8a', hair: '#dddddd', skin: '#e8b48c', voice: { pitch: 0.6, rate: 0.82, archetype: 'elderMale' },
     home: { x: 12, y: 16 }, wander: [[30, 20], [34, 20], [32, 22]],
     greet: [
       "Ah, the new soul in Petalbrook! I'm Tom. I've lived here seventy years. Seen folks come and go.",

@@ -164,15 +164,15 @@ const Game = {
     if (G.minute >= 26 * 60) { this.passOut(); return; }
     // player movement
     const p = G.player;
-    const sp = (G.energy <= 0 ? 75 : 130) * (Input.mag > 0.15 ? Input.mag : 0);
+    const spd = G.energy <= 0 ? 55 : 92;
     if (Input.mag > 0.15) {
       p.moving = true;
       p.dir = { x: Input.x, y: Input.y };
       const len = Math.hypot(Input.x, Input.y) || 1;
-      const vx = Input.x / len * 130 * Input.mag * dt;
-      const vy = Input.y / len * 130 * Input.mag * dt;
-      if (World.rectFree(G.map, p.x + 6 + vx, p.y + 8, 20, 20)) p.x += vx;
-      if (World.rectFree(G.map, p.x + 6, p.y + 8 + vy, 20, 20)) p.y += vy;
+      const vx = Input.x / len * spd * Input.mag * dt;
+      const vy = Input.y / len * spd * Input.mag * dt;
+      if (World.rectFree(G.map, p.x + 3 + vx, p.y + 4, 10, 10)) p.x += vx;
+      if (World.rectFree(G.map, p.x + 3, p.y + 4 + vy, 10, 10)) p.y += vy;
     } else {
       const k = Input.keys;
       let mx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
@@ -181,10 +181,10 @@ const Game = {
         p.moving = true;
         const len = Math.hypot(mx, my);
         p.dir = { x: mx / len, y: my / len };
-        const vx = mx / len * (G.energy <= 0 ? 75 : 130) * dt;
-        const vy = my / len * (G.energy <= 0 ? 75 : 130) * dt;
-        if (World.rectFree(G.map, p.x + 6 + vx, p.y + 8, 20, 20)) p.x += vx;
-        if (World.rectFree(G.map, p.x + 6, p.y + 8 + vy, 20, 20)) p.y += vy;
+        const vx = mx / len * spd * dt;
+        const vy = my / len * spd * dt;
+        if (World.rectFree(G.map, p.x + 3 + vx, p.y + 4, 10, 10)) p.x += vx;
+        if (World.rectFree(G.map, p.x + 3, p.y + 4 + vy, 10, 10)) p.y += vy;
       } else p.moving = false;
     }
     // npcs
@@ -214,9 +214,9 @@ const Game = {
     if (len > 4) {
       n.moving = true;
       n.dir = { x: dx / len, y: dy / len };
-      const vx = dx / len * 42 * dt, vy = dy / len * 42 * dt;
-      if (World.rectFree(G.map, n.x + 6 + vx, n.y + 8, 20, 20)) n.x += vx; else n.tx = null;
-      if (World.rectFree(G.map, n.x + 6, n.y + 8 + vy, 20, 20)) n.y += vy; else n.ty = null;
+      const vx = dx / len * 30 * dt, vy = dy / len * 30 * dt;
+      if (World.rectFree(G.map, n.x + 3 + vx, n.y + 4, 10, 10)) n.x += vx; else n.tx = null;
+      if (World.rectFree(G.map, n.x + 3, n.y + 4 + vy, 10, 10)) n.y += vy; else n.ty = null;
     } else n.moving = false;
   },
 
@@ -265,8 +265,8 @@ const Game = {
   facingTile() {
     const p = this.G.player;
     return {
-      x: Math.floor((p.x + 16 + p.dir.x * 26) / TILE),
-      y: Math.floor((p.y + 20 + p.dir.y * 26) / TILE)
+      x: Math.floor((p.x + 8 + p.dir.x * 18) / TILE),
+      y: Math.floor((p.y + 10 + p.dir.y * 18) / TILE)
     };
   },
 
@@ -282,12 +282,12 @@ const Game = {
     if (G.map.name !== 'village' && G.map.name !== 'home') return;
     // npc
     for (const n of G.map.npcs) {
-      if (!n.hidden && Math.hypot(n.x - p.x, n.y - p.y) < 46) { UI.openDialog(n.id); Audio.talk(); return; }
+      if (!n.hidden && Math.hypot(n.x - p.x, n.y - p.y) < 30) { UI.openDialog(n.id); Audio.talk(); return; }
     }
     const ft = this.facingTile();
     const key = ft.x + ',' + ft.y;
     // door on facing or current tile
-    const cur = { x: Math.floor((p.x + 16) / TILE), y: Math.floor((p.y + 24) / TILE) };
+    const cur = { x: Math.floor((p.x + 8) / TILE), y: Math.floor((p.y + 12) / TILE) };
     for (const d of G.map.doors) {
       if ((d.x === ft.x && d.y === ft.y) || (d.x === cur.x && d.y === cur.y)) { this.useDoor(d); return; }
     }
