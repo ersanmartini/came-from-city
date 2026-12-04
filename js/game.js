@@ -144,13 +144,18 @@ const Game = {
                    !document.getElementById('modal').classList.contains('hidden');
     if (G.screen === 'game' && !this.paused && !uiLock) this.update(dt);
     World.updateFx(dt);
-    // render
+    // render with smooth lerped camera
     const ctx = UI.ctx;
-    const cam = {
-      x: Math.max(0, Math.min(G.map.w * TILE - ctx.canvas.width, G.player.x + 16 - ctx.canvas.width / 2)),
-      y: Math.max(0, Math.min(G.map.h * TILE - ctx.canvas.height, G.player.y + 16 - ctx.canvas.height / 2))
-    };
-    World.draw(ctx, G, cam);
+    const tx = Math.max(0, Math.min(G.map.w * TILE - ctx.canvas.width, G.player.x + 8 - ctx.canvas.width / 2));
+    const ty = Math.max(0, Math.min(G.map.h * TILE - ctx.canvas.height, G.player.y + 8 - ctx.canvas.height / 2));
+    if (G.camX === undefined) { G.camX = tx; G.camY = ty; }
+    const k = 1 - Math.exp(-7 * dt);
+    G.camX += (tx - G.camX) * k; G.camY += (ty - G.camY) * k;
+    World.draw(ctx, G, { x: G.camX, y: G.camY });
+    if (G.fadeA > 0) {
+      ctx.fillStyle = `rgba(12,10,24,${Math.min(1, G.fadeA)})`;
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    }
     this._hudT -= dt;
     if (this._hudT <= 0) { this._hudT = 0.25; UI.updateHUD(); }
   },
@@ -186,6 +191,12 @@ const Game = {
         if (World.rectFree(G.map, p.x + 3 + vx, p.y + 4, 10, 10)) p.x += vx;
         if (World.rectFree(G.map, p.x + 3, p.y + 4 + vy, 10, 10)) p.y += vy;
       } else p.moving = false;
+    }
+    // screen fade transitions
+    if (G.fadeDir) {
+      G.fadeA = (G.fadeA || 0) + G.fadeDir * dt * 1.8;
+      if (G.fadeA >= 1) { G.fadeA = 1; G.fadeDir = -1; if (G.onFaded) { const f = G.onFaded; G.onFaded = null; f(); } }
+      if (G.fadeA <= 0 && G.fadeDir === -1) { G.fadeA = 0; G.fadeDir = 0; }
     }
     // npcs
     for (const n of G.map.npcs) this.updateNpc(n, dt);
@@ -568,9 +579,12 @@ const Game = {
     const energy = { 6: 100, 8: 90, 10: 75, 12: 60 }[wakeHour] || 100;
     Audio.sleep();
     Voice.speak('Good night, Petalbrook.', null);
-    this.newDay(wakeHour, false);
-    G.energy = energy;
-    UI.toast(`😴 You slept until ${String(wakeHour).padStart(2, '0')}:00. Energy: ${energy}`);
+    G.onFaded = () => {
+      this.newDay(wakeHour, false);
+      G.energy = energy;
+      UI.toast(`😴 You slept until ${String(wakeHour).padStart(2, '0')}:00. Energy: ${energy}`);
+    };
+    G.fadeA = 0; G.fadeDir = 1;
   },
 
   passOut() {
@@ -579,9 +593,12 @@ const Game = {
     G.money -= lost;
     Audio.error();
     Voice.speak('You stayed up too late...', null);
-    this.newDay(6, true);
-    G.energy = 60;
-    UI.toast(`💫 You passed out at 2 AM! Lost ${lost}g. Wake up at home.`, 5000);
+    G.onFaded = () => {
+      this.newDay(6, true);
+      G.energy = 60;
+      UI.toast(`💫 You passed out at 2 AM! Lost ${lost}g. Wake up at home.`, 5000);
+    };
+    G.fadeA = 0; G.fadeDir = 1;
   },
 
   newDay(wakeHour, passout) {

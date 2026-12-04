@@ -79,7 +79,7 @@ const UI = {
     const app = g === 'girl'
       ? { skin: '#f5cfa8', hair: '#7a4a2a', color: '#e08bb0', gender: 'female' }
       : { skin: '#f0c8a0', hair: '#2c2620', color: '#4a6fa5', gender: 'male' };
-    Sprites.drawChar(c, 6, 6, app, 6, false);
+    Sprites.drawChar(c, 6, 6, app, 6, { dir: 'down', frame: 0 });
   },
 
   show(name) {
@@ -134,7 +134,7 @@ const UI = {
     c.clearRect(0, 0, 96, 96);
     c.fillStyle = '#5a4d80'; c.fillRect(0, 0, 96, 96);
     c.fillStyle = '#4a3f66'; c.fillRect(0, 80, 96, 16);
-    Sprites.drawChar(c, 13, 3, { skin: npc.skin, hair: npc.hair, color: npc.color, gender: npc.gender }, 5, false);
+    Sprites.drawChar(c, 13, 3, { skin: npc.skin, hair: npc.hair, color: npc.color, gender: npc.gender }, 5, { dir: 'down', frame: 0 });
   },
 
   openDialog(npcId) {

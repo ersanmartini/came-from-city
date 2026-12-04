@@ -11,15 +11,18 @@ html,body { width:100%; height:100%; overflow:hidden; background:#1c2430;
 /* HUD */
 #hud { position:absolute; top:8px; left:8px; right:8px; display:flex; justify-content:space-between;
   pointer-events:none; z-index:5; }
-#hud-left { background:rgba(30,25,40,.72); color:#ffe9b0; border-radius:12px; padding:6px 12px;
+#hud-left { background:linear-gradient(180deg,rgba(48,40,72,.85),rgba(30,25,44,.85)); color:#ffe9b0;
+  border-radius:12px; padding:6px 12px; border:2px solid rgba(255,215,110,.45);
+  box-shadow:0 3px 10px rgba(0,0,0,.35);
   font-size:clamp(11px,2.2vw,16px); line-height:1.35; pointer-events:auto; }
 #hud-clock { font-weight:bold; color:#fff; }
 #hud-money { color:#ffd76e; font-weight:bold; }
 #energy-bar { width:110px; height:8px; background:#3a3348; border-radius:4px; margin-top:3px; overflow:hidden; }
 #energy-fill { height:100%; width:100%; background:linear-gradient(90deg,#ff9d5c,#ffe36e); border-radius:4px; transition:width .3s; }
 #hud-right { display:flex; gap:8px; pointer-events:auto; }
-.hud-btn { width:44px; height:44px; border-radius:12px; border:none; font-size:20px;
-  background:rgba(30,25,40,.72); color:#fff; }
+.hud-btn { width:44px; height:44px; border-radius:12px; font-size:20px;
+  background:linear-gradient(180deg,rgba(48,40,72,.85),rgba(30,25,44,.85)); color:#fff;
+  border:2px solid rgba(255,215,110,.45); box-shadow:0 3px 8px rgba(0,0,0,.35); }
 .hud-btn:active { transform:scale(.92); }
 #hud-festival { position:absolute; top:64px; left:50%; transform:translateX(-50%);
   background:rgba(120,60,140,.85); color:#fff; padding:4px 14px; border-radius:20px;
@@ -40,11 +43,14 @@ html,body { width:100%; height:100%; overflow:hidden; background:#1c2430;
 
 /* Dialog */
 #dialog { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; width:min(94vw,860px);
-  background:rgba(28,24,44,.94); border:3px solid #ffd76e; border-radius:16px; z-index:10;
-  display:flex; gap:10px; padding:10px; color:#fff; }
-#portrait { background:#4a3f66; border-radius:12px; flex:0 0 auto; }
+  background:linear-gradient(180deg,rgba(52,44,80,.96),rgba(30,26,48,.96)); border:3px solid #ffd76e;
+  border-radius:16px; z-index:10; display:flex; gap:10px; padding:10px; color:#fff;
+  box-shadow:0 6px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+#portrait { background:linear-gradient(180deg,#6b5a94,#4a3f66); border-radius:12px; flex:0 0 auto;
+  border:2px solid rgba(255,215,110,.5); }
 #dialog-main { flex:1; min-width:0; display:flex; flex-direction:column; }
-#dialog-name { font-weight:bold; color:#ffd76e; font-size:clamp(13px,2.4vw,18px); }
+#dialog-name { font-weight:bold; color:#ffd76e; font-size:clamp(13px,2.4vw,18px);
+  text-shadow:1px 1px 0 rgba(0,0,0,.5); }
 #dialog-hearts { color:#ff7d9c; font-size:clamp(11px,2vw,15px); letter-spacing:1px; }
 #dialog-text { font-size:clamp(13px,2.5vw,18px); line-height:1.4; min-height:3.2em; margin:4px 0; }
 #dialog-options { display:flex; flex-direction:column; gap:5px; max-height:34vh; overflow-y:auto; }
