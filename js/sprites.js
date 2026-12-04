@@ -1,9 +1,7 @@
-/* Petalbrook — pixel-art sprite definitions and drawing helpers.
-   Low-res grid (TILE = 16px) upscaled with pixelated rendering. */
+/* Petalbrook — pixel-art sprites: 14x18 chibi, 4 directions, 2 walk frames, outlines. */
 
 const Sprites = {
-  // 14x18 chibi character with outline. o=outline h=hair s=skin e=eye b=blush c=clothes d=clothes-dark w=shoes
-  CHAR: [
+  BASE: [
     '.....oooo.....',
     '....ohhhho....',
     '...ohhhhhho...',
@@ -23,6 +21,35 @@ const Sprites = {
     '..oowoowwoo...',
     '..............'
   ],
+  LEGS_B: [
+    '..od..dd..do..',
+    '..od..dd..do..',
+    '..ow..ww..wo..'
+  ],
+
+  // returns 18 rows of 14 chars for a direction + walk frame
+  charRows(dir, frame, female) {
+    let rows = this.BASE.slice();
+    if (frame === 1) rows.splice(14, 3, ...this.LEGS_B);
+    if (dir === 'up') {
+      rows[5] = '..ohhhhhhho...';
+      rows[6] = '..ohhhhhhho...';
+      rows[7] = '..ohhhhhhho...';
+      rows[8] = '..ohhhhhhho...';
+    }
+    if (dir === 'left' || dir === 'right') {
+      rows = rows.map(r => r.split('').reverse().join(''));
+    }
+    if (female) {
+      for (let r = 4; r <= 12; r++) {
+        const row = rows[r].split('');
+        if (row[2] === '.' || row[2] === 'o') row[2] = 'h';
+        if (row[11] === '.' || row[11] === 'o') row[11] = 'h';
+        rows[r] = row.join('');
+      }
+    }
+    return rows;
+  },
 
   tilePixel(x, y, i) {
     let h = (x * 374761393 + y * 668265263 + i * 2246822519) | 0;
@@ -30,29 +57,27 @@ const Sprites = {
     return h % 16;
   },
 
-  drawChar(ctx, x, y, app, scale, bob) {
-    const rows = this.CHAR;
+  drawChar(ctx, x, y, app, scale, opts) {
+    opts = opts || {};
+    const rows = this.charRows(opts.dir || 'down', opts.frame || 0, app.gender === 'female');
     const pal = {
-      o: 'rgba(40,28,24,.9)', h: app.hair, s: app.skin, e: '#2b2b2b', b: '#f0a0ae',
+      o: 'rgba(40,28,24,.92)', h: app.hair, s: app.skin, e: '#2b2b2b', b: '#f0a0ae',
       c: app.color, d: shade(app.color, -45), w: '#5a4632'
     };
-    const female = app.gender === 'female';
+    const bob = opts.bob ? 1 : 0;
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
       for (let c = 0; c < 14; c++) {
-        let ch = row[c] || '.';
-        if (female && ch === '.' && (c === 2 || c === 11) && r >= 4 && r <= 12) ch = 'h';
-        if (ch === '.') continue;
+        const ch = row[c];
+        if (!ch || ch === '.') continue;
         ctx.fillStyle = pal[ch] || '#f0f';
-        ctx.fillRect(x + c * scale, y + (r + (bob ? 1 : 0)) * scale, scale, scale);
+        ctx.fillRect(x + c * scale, y + (r + bob) * scale, scale, scale);
       }
     }
-    // simple shading on clothes
     ctx.fillStyle = 'rgba(0,0,0,.12)';
-    ctx.fillRect(x + 10 * scale, y + 10 * scale, 2 * scale, 4 * scale);
+    ctx.fillRect(x + 10 * scale, y + (10 + bob) * scale, 2 * scale, 4 * scale);
   },
 
-  // small pixel props, 16x16, drawn at tile origin
   drawProp(ctx, type, px, py, t, color) {
     const p = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px + x, py + y, w, h); };
     if (type === 'tree') {
