@@ -1,28 +1,18 @@
-# 🌻 Petalbrook — Village Days
+# 🌻 Petalbrook 3D — Village Days
 
-A cozy mobile farming & village-life game (Stardew-like) that runs in any mobile browser — no install, no dependencies, fully offline.
+A **from-scratch 3D third-person** cozy village game that runs in any mobile browser — no libraries, no build step, fully offline. The 2D pixel-art version is preserved in `classic-2d/`.
 
 ## Play
-Open `index.html` in a browser (mobile or desktop). On desktop use WASD/arrows to move, `E`/`Space` to interact, `Q` to change tool, `F` to use tool, `I` inventory, `C` crafting, `Esc` menu. On mobile use the on-screen joystick and A/B/tool buttons.
+Open `index.html` in a browser. **Move**: joystick or WASD/arrows (movement is camera-relative). **Orbit camera**: drag on the screen. **A / E / Space**: talk & interact. **B / F**: use tool. **Q**: change tool. **I**: backpack, **C**: crafting, **Esc**: menu. On desktop a mouse drag also orbits the camera.
 
-## Features
-- **Main menu** with Continue (auto-saved), New Game, and Settings
-- **Character select**: play as a girl (romance: Milo the blacksmith, Theo the librarian, Sam the musician) or a boy (romance: Lily the florist, Maya the vet, Jade the artist)
-- **Story**: you moved from the big city — every villager has real conversations about your old city life, rent, subways and everyday struggles
-- **Dialog system** with choices, relationship levels (Stranger → Partner), jokes that unlock as you get closer, gifts, flirting, and fetch quests
-- **Voice acting**: every line is spoken aloud using the device's speech voices, each character with their own pitch/rate (toggle in Settings; falls back to chiptune blips)
-- **Farming**: till, plant (turnip/potato/strawberry/pumpkin), water, fertilize, harvest; scarecrow vs. crow encounters
-- **Crafting**: fertilizer, scarecrow, jam, pickles, bouquet, and a Wi-Fi Router (better internet than your old apartment)
-- **Shop**: buy seeds/tools/coffee, sell produce; Market Monday discounts; closed Sundays
-- **Home interior** with bed (choose your wake-up time when sleeping), computer full of old city emails, workbench
-- **Day/night cycle** at adjustable speed, fireflies at night, pass out at 2 AM if you stay up too late
-- **Weekly celebrations**: Market Monday, Potluck Wednesday, Movie Night Friday, Village Festival Saturday, Restful Sunday
-- **Random encounters** with neighbours: snacks, lost items, crows, gossip
-- **Progress saving** to localStorage (auto-save every night + manual save)
+## The 3D engine (hand-written, zero dependencies)
+- `js/engine3d.js`: mat4/vec3 math, perspective + lookAt cameras, near-plane clipping, and a **software z-buffered triangle rasterizer** rendering into a 480×270 framebuffer (upscaled by CSS), with Lambert sun lighting, distance fog, gradient sky, sun/moon disc and stars
+- `js/world3d.js`: low-poly village built from boxes/prisms/cones — terrain, paths, pond, houses with glowing windows at night, trees, fountain, farm; articulated box characters with walk animation; full day-cycle environment (dawn / day / golden hour / dusk / night)
+- Third-person orbit camera with pitch clamp, smooth collision against buildings/trees/fences/pond
 
-## Tech
-Vanilla HTML5 Canvas + WebAudio + Web Speech API. Zero dependencies, single folder, works from `file://`.
-
-## Graphics & voices
-- True **pixel art**: the game renders on a 640×360 low-res canvas (16 px tiles, hand-drawn outlined 14×18 character sprites) and is upscaled with `image-rendering: pixelated`; ambient life (swaying grass, water sparkles, butterflies, chimney smoke, glowing windows and lantern light at night, fireflies) plus an animated village backdrop behind the title menu
-- **Voice acting**: every line is spoken with the device's natural speech voices; each character has a distinct preferred voice (archetype + name matching, e.g. Samantha/Daniel/Fred) plus per-line pitch/rate variation
+## Game features (same as the 2D version)
+- Main menu (Continue / New Game / Settings), character select — girl → bachelors Milo/Theo/Sam, boy → Lily/Maya/Jade
+- Choice-based dialog with relationship levels, level-gated jokes, gifts, flirting, quests, random encounters, "old city life" story talks
+- **Voice acting** via Speech Synthesis API: distinct natural voice per character + per-line pitch variation
+- Farming (till/plant/water/fertilize/harvest, scarecrow vs crows), Marla's shop, crafting, home interior (bed with wake-time choice, computer, workbench, Wi-Fi router)
+- Fast day/night cycle, weekly celebrations, sleep/pass-out with screen fades, localStorage saves
