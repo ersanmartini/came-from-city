@@ -83,6 +83,13 @@ function bindInput() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  // surface any runtime error on screen (helps debugging on mobile)
+  window.addEventListener('error', (e) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#a03030;color:#fff;font:12px monospace;padding:6px;z-index:999;white-space:pre-wrap';
+    d.textContent = 'Error: ' + e.message + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno;
+    document.body.appendChild(d);
+  });
   UI.init();
   bindInput();
   UI.pickGender('girl');
