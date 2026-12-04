@@ -159,9 +159,9 @@ const World = {
     const x1 = Math.min(map.w - 1, Math.ceil((cam.x + ctx.canvas.width) / TILE));
     const y1 = Math.min(map.h - 1, Math.ceil((cam.y + ctx.canvas.height) / TILE));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.drawTile(ctx, map, x, y, G.timeSec);
-    if (map.name === 'village') this.drawFarm(ctx, G);
+    if (map.name === 'village') { this.drawFarm(ctx, G); if (G.hour >= 6 && G.hour < 19) this.drawButterflies(ctx, cam, G.timeSec); }
     const objs = map.objects.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h));
-    for (const o of objs) if (!o.gone && o.x + o.w >= x0 && o.x <= x1 && o.y + o.h >= y0 && o.y <= y1) this.drawObject(ctx, o, G.timeSec);
+    for (const o of objs) if (!o.gone && o.x + o.w >= x0 && o.x <= x1 && o.y + o.h >= y0 && o.y <= y1) this.drawObject(ctx, o, G);
     for (const n of map.npcs) { if (!n.hidden) this.drawCharacter(ctx, n.x, n.y, n.dir, n.moving, G.timeSec, n); }
     if (G.player) this.drawCharacter(ctx, G.player.x, G.player.y, G.player.dir, G.player.moving, G.timeSec, G.player.appearance);
     for (const p of this.fx) {
@@ -178,6 +178,14 @@ const World = {
     ctx.restore();
     const d = this.darkness(G.hour);
     if (d > 0) {
+      // warm lantern glow around the fountain at night
+      if (map.name === 'village' && d > 0.2) {
+        const fx = 32 * TILE - cam.x, fy = 20 * TILE - cam.y;
+        for (let r = 5; r >= 1; r--) {
+          ctx.fillStyle = `rgba(255,214,110,${0.05 * (6 - r) * d})`;
+          ctx.fillRect(fx - r * 8, fy - r * 8, r * 16, r * 16);
+        }
+      }
       ctx.fillStyle = `rgba(20,25,70,${d})`;
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       if (d > 0.3) this.drawFireflies(ctx, G.timeSec, ctx.canvas.width, ctx.canvas.height);
@@ -193,6 +201,10 @@ const World = {
       P(0, 0, 16, 16, v > 0.5 ? '#7cc468' : '#76bd62');
       P(Sprites.tilePixel(x, y, 1), Sprites.tilePixel(x, y, 2), 2, 2, '#8fd47a');
       if (v > 0.85) P(Sprites.tilePixel(x, y, 3), Sprites.tilePixel(x, y, 4), 2, 1, '#6db35a');
+      if (v > 0.92) { // swaying grass tuft
+        const sway = Math.sin(t * 2 + x * 1.3 + y) > 0 ? 1 : 0;
+        P(4 + sway, 10, 1, 4, '#5da84e'); P(6 - sway, 11, 1, 3, '#6fbf5e'); P(8 + sway, 10, 1, 4, '#5da84e');
+      }
     } else if (tt === 1) {
       P(0, 0, 16, 16, v > 0.5 ? '#d9c49a' : '#d2bc90');
       P(Sprites.tilePixel(x, y, 1), Sprites.tilePixel(x, y, 2), 3, 2, '#c4ac7e');
@@ -201,6 +213,7 @@ const World = {
       const w = Math.floor(Math.sin(t * 1.5 + x * 0.8 + y) * 2 + 2);
       P(0, 0, 16, 16, '#4696d7');
       P(2 + w, 4, 8, 1, '#7cc4ef'); P(6 - w, 10, 6, 1, '#a8dcff'); P(3, 13, 5, 1, '#7cc4ef');
+      if (v > 0.75 && Math.sin(t * 2.2 + x * 2 + y * 3) > 0.6) { P(Sprites.tilePixel(x, y, 5), Sprites.tilePixel(x, y, 6), 2, 1, '#eaf7ff'); }
     } else if (tt === 3) {
       P(0, 0, 16, 16, v > 0.5 ? '#c99a5e' : '#c2915a');
       P(0, 7, 16, 1, '#a87c4a'); P(0, 15, 16, 1, '#a87c4a');
@@ -241,9 +254,11 @@ const World = {
     }
   },
 
-  drawObject(ctx, o, t) {
+  drawObject(ctx, o, G) {
+    const t = G.timeSec;
     const px = o.x * TILE, py = o.y * TILE, w = o.w * TILE, h = o.h * TILE;
     const P = (dx, dy, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(px + dx, py + dy, ww, hh); };
+    const night = G.hour >= 19 || G.hour < 6;
     if (o.type === 'tree' || o.type === 'rock' || o.type === 'flower' || o.type === 'weed' || o.type === 'fence') {
       Sprites.drawProp(ctx, o.type, px, py, t, o.color);
     } else if (o.type === 'house' || o.type === 'shop') {
@@ -251,12 +266,23 @@ const World = {
       const roof = o.type === 'shop' ? '#5a7ca4' : shade(o.hue, -30);
       P(0, h * 0.3, w, h * 0.7, wall);
       P(0, h * 0.3, w, 2, shade(wall, -20));
-      // roof (stepped pixel triangle)
+      P(0, h * 0.3, 2, h * 0.7, shade(wall, -15)); P(w - 2, h * 0.3, 2, h * 0.7, shade(wall, -15));
+      // roof (stepped pixel triangle) + chimney
       P(-2, h * 0.3 - 2, w + 4, 3, roof);
       P(2, h * 0.3 - 5, w - 4, 3, roof);
       P(w / 2 - 4, h * 0.3 - 8, 8, 3, roof);
-      P(4, h * 0.45, 5, 5, '#fff8e8'); P(w - 9, h * 0.45, 5, 5, '#fff8e8');
+      P(w - 10, h * 0.3 - 10, 4, 4, '#8a5a4a');
+      // chimney smoke
+      for (let i = 0; i < 3; i++) {
+        const sy = ((t * 6 + i * 7) % 14);
+        ctx.fillStyle = `rgba(220,220,225,${0.5 - sy * 0.03})`;
+        ctx.fillRect(px + w - 9 + Math.sin(t + i) * 2, py + h * 0.3 - 11 - sy, 2, 2);
+      }
+      const win = night ? '#ffd76e' : '#fff8e8';
+      P(4, h * 0.45, 5, 5, win); P(w - 9, h * 0.45, 5, 5, win);
+      P(6, h * 0.45, 1, 5, 'rgba(0,0,0,.2)'); P(w - 7, h * 0.45, 1, 5, 'rgba(0,0,0,.2)');
       P(w / 2 - 3, h * 0.55, 7, h * 0.45, '#6b4a2a');
+      P(w / 2 - 3, h * 0.55, 7, 2, '#553a20');
       if (o.type === 'shop') { ctx.fillStyle = '#fff'; ctx.font = 'bold 5px monospace'; ctx.fillText("MARLA'S", px + 4, py + h * 0.28); }
     } else if (o.type === 'fountain') {
       P(0, 2, w, h - 4, '#b8c4cc'); P(2, 4, w - 4, h - 8, '#6ec6ff');
@@ -293,8 +319,22 @@ const World = {
 
   drawCharacter(ctx, x, y, dir, moving, t, app) {
     ctx.fillStyle = 'rgba(0,0,0,.25)';
-    ctx.fillRect(Math.round(x + 4), Math.round(y + 14), 8, 2);
-    Sprites.drawChar(ctx, Math.round(x + 2), Math.round(y + (moving ? (Math.sin(t * 12) > 0 ? -1 : 0) : 0)), app, 1, false);
+    ctx.fillRect(Math.round(x + 3), Math.round(y + 15), 9, 2);
+    Sprites.drawChar(ctx, Math.round(x + 1), Math.round(y - 1 + (moving ? (Math.sin(t * 12) > 0 ? -1 : 0) : 0)), app, 1, false);
+  },
+
+  drawButterflies(ctx, cam, t) {
+    const cols = ['#ff9ec6', '#ffe36e', '#c9a8ff', '#8ec6ff', '#ff8a6e'];
+    for (let i = 0; i < 6; i++) {
+      const bx = ((this.hash(i, 3) * 900 + t * (12 + i * 3) + Math.sin(t * 0.8 + i * 2) * 30) % 1024 + 1024) % 1024;
+      const by = ((this.hash(i, 9) * 600 + Math.cos(t * 0.6 + i) * 25 + 704) % 704 + 704) % 704;
+      const flap = Math.sin(t * 14 + i * 3) > 0;
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(Math.round(bx - cam.x) - (flap ? 0 : 1), Math.round(by - cam.y), 2, 2);
+      ctx.fillRect(Math.round(bx - cam.x) + (flap ? 1 : 2), Math.round(by - cam.y), 2, 2);
+      ctx.fillStyle = '#5a4632';
+      ctx.fillRect(Math.round(bx - cam.x), Math.round(by - cam.y), 1, 2);
+    }
   },
 
   drawFireflies(ctx, t, W, H) {
