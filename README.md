@@ -14,5 +14,6 @@ Open `index.html` in a browser. **Move**: joystick or WASD/arrows (movement is c
 - Main menu (Continue / New Game / Settings), character select — girl → bachelors Milo/Theo/Sam, boy → Lily/Maya/Jade
 - Choice-based dialog with relationship levels, level-gated jokes, gifts, flirting, quests, random encounters, "old city life" story talks
 - **Voice acting** via Speech Synthesis API: distinct natural voice per character + per-line pitch variation
-- Farming (till/plant/water/fertilize/harvest, scarecrow vs crows), Marla's shop, crafting, home interior (bed with wake-time choice, computer, workbench, Wi-Fi router)
+- Farming (till/plant/water/fertilize/harvest, scarecrow vs crows), Marla's shop, crafting, furnished home interior (bed with wake-time choice, computer, workbench, bookshelf, wardrobe, fridge, TV, Wi-Fi router; lamp + fireplace glow at night)
+- Village animals: chickens by the farm, goats at the plaza, Biscuit the cow by the pond — they wander and can be petted for eggs/milk 🥚🥛
 - Fast day/night cycle, weekly celebrations, sleep/pass-out with screen fades, localStorage saves
