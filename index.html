@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Petalbrook — Village Days</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-left">
+      <div id="hud-day">Week 1 · Day 1 · Monday</div>
+      <div id="hud-clock">06:00</div>
+      <div id="hud-money">100g</div>
+      <div id="energy-bar"><div id="energy-fill"></div></div>
+    </div>
+    <div id="hud-right">
+      <button class="hud-btn" id="btn-inv">🎒</button>
+      <button class="hud-btn" id="btn-craft">🔨</button>
+      <button class="hud-btn" id="btn-menu">☰</button>
+    </div>
+    <div id="hud-festival" class="hidden"></div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="controls" class="hidden">
+    <div id="joystick"><div id="joy-knob"></div></div>
+    <div id="btn-cluster">
+      <button class="ctl-btn" id="btn-tool">🖐</button>
+      <button class="ctl-btn big" id="btn-a">A</button>
+      <button class="ctl-btn big" id="btn-b">B</button>
+    </div>
+  </div>
+
+  <!-- Dialog box -->
+  <div id="dialog" class="hidden">
+    <canvas id="portrait" width="96" height="96"></canvas>
+    <div id="dialog-main">
+      <div id="dialog-name"></div>
+      <div id="dialog-hearts"></div>
+      <div id="dialog-text"></div>
+      <div id="dialog-options"></div>
+    </div>
+  </div>
+
+  <!-- Generic modal -->
+  <div id="modal" class="hidden">
+    <div id="modal-box">
+      <div id="modal-title"></div>
+      <div id="modal-body"></div>
+      <div id="modal-buttons"></div>
+    </div>
+  </div>
+
+  <!-- Title screen -->
+  <div id="title-screen" class="screen">
+    <div id="logo">🌻 Petalbrook 🌻</div>
+    <div id="logo-sub">Village Days</div>
+    <div class="menu-col">
+      <button class="menu-btn hidden" id="btn-continue">▶ Continue</button>
+      <button class="menu-btn" id="btn-new">✚ New Game</button>
+      <button class="menu-btn" id="btn-settings">⚙ Settings</button>
+    </div>
+    <div id="title-hint">Tap to start · works best in a mobile browser</div>
+  </div>
+
+  <!-- Character select -->
+  <div id="char-screen" class="screen hidden">
+    <div class="screen-title">Who are you?</div>
+    <input id="char-name" maxlength="12" placeholder="Your name" value="">
+    <div id="gender-row">
+      <button class="gender-btn" id="gender-girl">👧 Girl</button>
+      <button class="gender-btn" id="gender-boy">👦 Boy</button>
+    </div>
+    <div id="char-preview"><canvas id="preview-canvas" width="96" height="120"></canvas></div>
+    <div class="menu-col">
+      <button class="menu-btn" id="btn-start">Start your new life ▶</button>
+      <button class="menu-btn" id="btn-back-title">← Back</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings-screen" class="screen hidden">
+    <div class="screen-title">Settings</div>
+    <div class="menu-col">
+      <button class="menu-btn" id="set-sound">🔊 Sound: On</button>
+      <button class="menu-btn" id="set-voice">🗣 Voice acting: On</button>
+      <button class="menu-btn" id="set-speed">⏱ Time: Normal</button>
+      <button class="menu-btn danger" id="set-reset">🗑 Reset save</button>
+      <button class="menu-btn" id="btn-back-from-settings">← Back</button>
+    </div>
+  </div>
+
+  <!-- Pause menu -->
+  <div id="pause-screen" class="screen hidden">
+    <div class="screen-title">Paused</div>
+    <div class="menu-col">
+      <button class="menu-btn" id="btn-resume">▶ Resume</button>
+      <button class="menu-btn" id="btn-save">💾 Save game</button>
+      <button class="menu-btn" id="btn-pause-settings">⚙ Settings</button>
+      <button class="menu-btn" id="btn-quit-title">🏠 Main menu</button>
+    </div>
+  </div>
+
+  <!-- Intro cutscene -->
+  <div id="intro-screen" class="screen hidden">
+    <div id="intro-text"></div>
+    <button class="menu-btn" id="btn-intro-next">Next ▶</button>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
