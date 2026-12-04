@@ -22,3 +22,7 @@ Open `index.html` in a browser (mobile or desktop). On desktop use WASD/arrows t
 
 ## Tech
 Vanilla HTML5 Canvas + WebAudio + Web Speech API. Zero dependencies, single folder, works from `file://`.
+
+## Graphics & voices
+- True **pixel art**: the game renders on a 480×270 low-res canvas (16 px tiles, hand-drawn 12×16 character sprites) and is upscaled with `image-rendering: pixelated`
+- **Voice acting**: every line is spoken with the device's natural speech voices; each character has a distinct preferred voice (archetype + name matching, e.g. Samantha/Daniel/Fred) plus per-line pitch/rate variation

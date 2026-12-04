@@ -75,11 +75,24 @@ window.addEventListener('DOMContentLoaded', () => {
   bindInput();
   UI.pickGender('girl');
   UI.show('title');
+  // animated village backdrop behind the title/menu screens
+  const titleBg = {
+    map: World.buildVillage(), timeSec: 0, hour: 11, festivalDecor: true,
+    player: null, npcs: [], tilled: {}, crops: {}, fx: []
+  };
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    Game.frame(dt);
+    if (!Game.G || Game.G.screen !== 'game') {
+      titleBg.timeSec += dt;
+      const ctx = UI.ctx;
+      const pan = (Math.sin(titleBg.timeSec * 0.05) * 0.5 + 0.5) * (titleBg.map.w * TILE - ctx.canvas.width);
+      const camY = Math.max(0, Math.min(titleBg.map.h * TILE - ctx.canvas.height, 8 * TILE));
+      World.draw(ctx, titleBg, { x: pan, y: camY });
+    } else {
+      Game.frame(dt);
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
