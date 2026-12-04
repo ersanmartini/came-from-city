@@ -118,6 +118,8 @@ function shadeC(c, amt) {
   return [r, g, b];
 }
 function hexRGB(c) { return '#' + [c[0], c[1], c[2]].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+// CSS-string shade helper (used by sprites.js portraits)
+function shade(hex, amt) { return hexRGB(shadeC(hex, amt)); }
 
 /* ---------- software renderer ---------- */
 const Renderer = {
