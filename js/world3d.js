@@ -188,14 +188,70 @@ const World3D = {
     Mesh.groundQuad(floor, 0, 0, 24, 16, 0, [201, 154, 94]);
     const walls = Mesh.create();
     Mesh.box(walls, 24, 4, 0.6, [222, 196, 150]);
-    const bed = Mesh.create(); Mesh.box(bed, 3.4, 1.0, 2.2, [168, 124, 74]); 
+    const bed = Mesh.create(); Mesh.box(bed, 3.4, 1.0, 2.2, [168, 124, 74]);
     const bedTop = Mesh.create(); Mesh.box(bedTop, 3.2, 0.4, 2.0, [232, 106, 138], { emissive: true });
     const desk = Mesh.create(); Mesh.box(desk, 2.4, 1.6, 1.2, [138, 106, 74]);
     const screen = Mesh.create(); Mesh.box(screen, 1.8, 1.1, 0.15, [80, 160, 230], { emissive: true });
     const bench = Mesh.create(); Mesh.box(bench, 3, 1.4, 1.6, [168, 124, 74]);
     const table = Mesh.create(); Mesh.box(table, 3, 1.2, 2, [168, 124, 74]);
     const rug = Mesh.create(); Mesh.groundQuad(rug, 7, 6, 15, 12, 0.02, [224, 138, 176]);
-    return { floor, walls, bed, bedTop, desk, screen, bench, table, rug };
+    // extra furniture
+    const shelf = Mesh.create(); Mesh.box(shelf, 3.4, 3.2, 0.9, [138, 106, 74]);
+    const books = Mesh.create();
+    const bookCols = [[200, 80, 80], [80, 140, 220], [240, 200, 90], [110, 190, 120], [190, 110, 200], [90, 190, 200]];
+    for (let i = 0; i < 6; i++) Mesh.box(books, 0.4, 0.8, 0.6, bookCols[i], { emissive: true });
+    const wardrobe = Mesh.create(); Mesh.box(wardrobe, 2.2, 3.4, 1.1, [150, 100, 60]);
+    const fridge = Mesh.create(); Mesh.box(fridge, 1.4, 2.6, 1.2, [210, 216, 224]);
+    const tv = Mesh.create(); Mesh.box(tv, 2.2, 1.3, 0.25, [40, 44, 56], { emissive: true });
+    const tvGlow = Mesh.create(); Mesh.box(tvGlow, 2.0, 1.1, 0.1, [110, 170, 240], { emissive: true });
+    const lamp = Mesh.create(); Mesh.box(lamp, 0.5, 1.6, 0.5, [120, 90, 50]);
+    const lampGlow = Mesh.create(); Mesh.box(lampGlow, 0.9, 0.5, 0.9, [255, 220, 140], { emissive: true });
+    const fireplace = Mesh.create(); Mesh.box(fireplace, 2.4, 2.2, 0.8, [150, 90, 70]);
+    const fire = Mesh.create(); Mesh.box(fire, 1.4, 0.9, 0.4, [255, 140, 50], { emissive: true });
+    return { floor, walls, bed, bedTop, desk, screen, bench, table, rug, shelf, books, wardrobe, fridge, tv, tvGlow, lamp, lampGlow, fireplace, fire };
+  },
+
+  animalMesh(type) {
+    if (type === 'chicken') {
+      const body = Mesh.create(); Mesh.box(body, 0.55, 0.5, 0.7, [245, 240, 230]);
+      const head = Mesh.create(); Mesh.box(head, 0.35, 0.35, 0.35, [245, 240, 230]);
+      const beak = Mesh.create(); Mesh.box(beak, 0.12, 0.12, 0.2, [240, 160, 40], { emissive: true });
+      const comb = Mesh.create(); Mesh.box(comb, 0.1, 0.12, 0.25, [230, 60, 60], { emissive: true });
+      return { body, head, beak, comb, h: 0.55 };
+    }
+    if (type === 'cow') {
+      const body = Mesh.create(); Mesh.box(body, 1.5, 1.1, 2.4, [150, 105, 70]);
+      const spots = Mesh.create(); Mesh.box(spots, 0.8, 1.12, 1.2, [245, 240, 230]);
+      const head = Mesh.create(); Mesh.box(head, 0.7, 0.7, 0.7, [150, 105, 70]);
+      const horns = Mesh.create(); Mesh.box(horns, 0.8, 0.15, 0.2, [230, 220, 200], { emissive: true });
+      return { body, spots, head, horns, h: 1.4 };
+    }
+    // goat
+    const body = Mesh.create(); Mesh.box(body, 0.9, 0.9, 1.5, [200, 200, 205]);
+    const head = Mesh.create(); Mesh.box(head, 0.5, 0.5, 0.5, [200, 200, 205]);
+    const horns = Mesh.create(); Mesh.box(horns, 0.5, 0.2, 0.15, [240, 230, 210], { emissive: true });
+    return { body, head, horns, h: 1.1 };
+  },
+
+  drawAnimal(R, a, t) {
+    const m = a.parts;
+    const bob = a.moving ? Math.abs(Math.sin(t * 8 + a.seed)) * 0.05 : 0;
+    const x = a.x, z = a.z;
+    if (a.type === 'chicken') {
+      R.add(m.body, M4.mul(M4.translate(x, 0.35 + bob, z), M4.rotY(a.yaw)));
+      R.add(m.head, M4.mul(M4.translate(x + Math.sin(a.yaw) * 0.45, 0.75 + bob, z + Math.cos(a.yaw) * 0.45), M4.rotY(a.yaw)));
+      R.add(m.beak, M4.translate(x + Math.sin(a.yaw) * 0.65, 0.75 + bob, z + Math.cos(a.yaw) * 0.65));
+      R.add(m.comb, M4.translate(x + Math.sin(a.yaw) * 0.45, 0.95 + bob, z + Math.cos(a.yaw) * 0.45));
+    } else if (a.type === 'cow') {
+      R.add(m.body, M4.mul(M4.translate(x, 0.95 + bob, z), M4.rotY(a.yaw)));
+      R.add(m.spots, M4.mul(M4.translate(x, 0.96 + bob, z), M4.rotY(a.yaw)));
+      R.add(m.head, M4.mul(M4.translate(x + Math.sin(a.yaw) * 1.4, 1.15 + bob, z + Math.cos(a.yaw) * 1.4), M4.rotY(a.yaw)));
+      R.add(m.horns, M4.translate(x + Math.sin(a.yaw) * 1.4, 1.55 + bob, z + Math.cos(a.yaw) * 1.4));
+    } else {
+      R.add(m.body, M4.mul(M4.translate(x, 0.75 + bob, z), M4.rotY(a.yaw)));
+      R.add(m.head, M4.mul(M4.translate(x + Math.sin(a.yaw) * 0.9, 1.05 + bob, z + Math.cos(a.yaw) * 0.9), M4.rotY(a.yaw)));
+      R.add(m.horns, M4.translate(x + Math.sin(a.yaw) * 0.9, 1.35 + bob, z + Math.cos(a.yaw) * 0.9));
+    }
   },
 
   // simple articulated character from boxes; parts positioned per frame
@@ -227,7 +283,7 @@ const World3D = {
     else elev = -0.35;
     if (hour >= 6 && hour < 16.5) {
       skyTop = [110, 165, 235]; skyBot = [205, 232, 250]; fog = [195, 220, 245];
-      sunCol3 = [1.15, 1.08, 0.95]; ambient = [0.45, 0.47, 0.52]; night = 0;
+      sunCol3 = [1.2, 1.12, 0.98]; ambient = [0.5, 0.52, 0.56]; night = 0;
     } else if (hour < 18.5) { // golden hour
       skyTop = [130, 140, 220]; skyBot = [255, 205, 150]; fog = [240, 200, 160];
       sunCol3 = [1.25, 0.95, 0.65]; ambient = [0.5, 0.42, 0.4]; night = 0;

@@ -32,6 +32,7 @@ const Game = {
     Audio.sound = this.G.settings.sound;
     Voice.enabled = this.G.settings.voice;
     this.spawnNpcs(pool);
+    this.initAnimals();
     this.G.weekday = 0;
     UI.intro(INTRO_LINES, () => {
       UI.showGameUI();
@@ -53,6 +54,36 @@ const Game = {
         parts: World3D.charParts(app)
       };
     });
+  },
+
+  initAnimals() {
+    // chickens by the farm, goats near the plaza, Biscuit the cow by the pond
+    const defs = [
+      ['chicken', 30, 62], ['chicken', 33, 60], ['chicken', 36, 63], ['chicken', 31, 66], ['chicken', 38, 61],
+      ['goat', 56, 40], ['goat', 60, 38],
+      ['cow', 100, 62]
+    ];
+    this.G.animals = defs.map(([type, x, z], i) => ({
+      type, x, z, hx: x, hz: z, tx: null, tz: null, yaw: Math.random() * 6, moving: false,
+      seed: i * 1.7, parts: World3D.animalMesh(type)
+    }));
+  },
+
+  updateAnimals(dt) {
+    for (const a of this.G.animals) {
+      if (a.tx === null || Math.hypot(a.tx - a.x, a.tz - a.z) < 0.8) {
+        if (Math.random() < 0.4) { a.tx = null; a.moving = false; continue; }
+        a.tx = a.hx + (Math.random() - 0.5) * 10;
+        a.tz = a.hz + (Math.random() - 0.5) * 10;
+      }
+      const dx = a.tx - a.x, dz = a.tz - a.z, len = Math.hypot(dx, dz);
+      if (len > 0.5) {
+        a.moving = true;
+        a.yaw = Math.atan2(dx / len, dz / len);
+        const sp = (a.type === 'cow' ? 1.6 : 2.6) * dt;
+        a.x += dx / len * sp; a.z += dz / len * sp;
+      } else a.moving = false;
+    }
   },
 
   getNpc(id) { return this.G.npcs.find(n => n.id === id); },
@@ -110,6 +141,7 @@ const Game = {
     Audio.sound = this.G.settings.sound;
     Voice.enabled = this.G.settings.voice;
     this.spawnNpcs(pool);
+    this.initAnimals();
     this.G.weekday = (d.day - 1) % 7;
     UI.showGameUI();
     Audio.ensure(); Audio.startMusic();
@@ -174,6 +206,7 @@ const Game = {
     } else p.moving = false;
     this.collide(p);
     for (const n of G.npcs) this.updateNpc(n, dt);
+    if (G.animals) this.updateAnimals(dt);
     G.encounterT -= dt;
     if (G.encounterT <= 0) { G.encounterT = 40 + Math.random() * 40; this.tryEncounter(); }
   },
@@ -310,8 +343,32 @@ const Game = {
       if (p.x > 1 && p.x < 6 && p.z > 0.5 && p.z < 4) { UI.openSleep(); return; }
       if (p.x > 7 && p.x < 11 && p.z < 3) { UI.openComputer(); Audio.door(); return; }
       if (p.x > 17 && p.x < 21 && p.z < 3.5) { UI.openCraft(); return; }
+      if (p.x > 2 && p.x < 5.5 && p.z > 7.5 && p.z < 9.5) { UI.toast('📚 Books from the city library... and "Beginner\'s Guide to Mud". Home library!'); Audio.click(); return; }
+      if (p.x > 19.5 && p.x < 22.5 && p.z > 5 && p.z < 7.5) { UI.toast('👔 Your whole wardrobe now fits in one suitcase. Progress?'); Audio.click(); return; }
+      if (p.x > 13.5 && p.x < 15.5 && p.z < 2.5) { UI.toast('🧊 Fridge: leftovers from the city... mostly takeout menus and one sad basil.'); Audio.click(); return; }
+      if (p.x > 10 && p.x < 13 && p.z > 7.5 && p.z < 9.5) { UI.toast('📺 Channel 3: "Cow Facts". You watch. It\'s better than city TV.'); Audio.click(); return; }
       UI.toast('Home sweet home 🏠');
       return;
+    }
+    // animals
+    for (const a of (G.animals || [])) {
+      if (Math.hypot(a.x - p.x, a.z - p.z) < 2.4) {
+        const lines = {
+          chicken: ['The chicken clucks happily at you 🐔', 'A chicken bocks softly. You feel loved 🐔', 'The chicken pecks the ground... finds nothing. Classic chicken 🐔'],
+          cow: ['Biscuit the cow moos warmly 🐄', 'Biscuit lopes over and nuzzles your hand 🐄'],
+          goat: ['The goat stares at you. Judgmentally 🐐', 'The goat headbutts your leg affectionately 🐐']
+        };
+        UI.toast((lines[a.type] || lines.chicken)[Math.floor(Math.random() * (lines[a.type] || lines.chicken).length)]);
+        Audio.talk();
+        if (a.type === 'chicken' && Math.random() < 0.35) {
+          G.inventory.egg = (G.inventory.egg || 0) + 1;
+          UI.toast('+1 Egg 🥚');
+        } else if (a.type === 'cow' && Math.random() < 0.3) {
+          G.inventory.milk = (G.inventory.milk || 0) + 1;
+          UI.toast('+1 Milk 🥛');
+        }
+        return;
+      }
     }
     // fountain / potluck
     const fd = Math.hypot(32 * T3 - p.x, 21 * T3 - p.z);
@@ -633,7 +690,7 @@ const Game = {
     const G = this.G, R = this.R;
     const p = G.player;
     // third-person camera
-    const pitch = G.camPitch, dist = 9.5;
+    const pitch = G.camPitch, dist = 10.5;
     const eye = [
       p.x - Math.sin(G.camYaw) * Math.cos(pitch) * dist,
       1.2 + Math.sin(pitch) * dist,
@@ -757,8 +814,9 @@ const Game = {
       R.add(V._scarecrow.h, M4.translate(x, 2.2, z));
       R.add(V._scarecrow.hd, M4.translate(x, 2.8, z));
     }
-    // npcs + player
+    // npcs + animals + player
     const p = G.player;
+    for (const a of (G.animals || [])) World3D.drawAnimal(R, a, G.timeSec);
     for (const n of G.npcs) {
       if (n.hidden) continue;
       World3D.drawCharacter(R, n.parts, n.x, n.z, n.yaw, n.moving, G.timeSec, n.app);
@@ -785,6 +843,20 @@ const Game = {
     R.add(H.screen, M4.translate(9, 2.1, 1.2));
     R.add(H.bench, M4.translate(19, 0.7, 1.8));
     R.add(H.table, M4.translate(11.5, 0.6, 9));
+    // furniture
+    R.add(H.shelf, M4.translate(3.5, 1.6, 8.6));
+    for (let i = 0; i < 6; i++) R.add(H.books, M4.translate(2.2 + i * 0.55, 2.6, 8.9));
+    R.add(H.wardrobe, M4.translate(21, 1.7, 6));
+    R.add(H.fridge, M4.translate(14.5, 1.3, 1.2));
+    R.add(H.tv, M4.translate(11.5, 2.0, 8.6));
+    R.add(H.tvGlow, M4.translate(11.5, 2.0, 8.45));
+    R.add(H.lamp, M4.translate(6, 0.8, 1.4));
+    R.add(H.fireplace, M4.translate(0.9, 1.1, 11));
+    const night = env.night > 0.5;
+    if (night) {
+      R.add(H.lampGlow, M4.translate(6, 1.75, 1.4));
+      R.add(H.fire, M4.translate(0.9, 1.0, 10.6));
+    }
     if (G.flags.wifi) {
       const wm = Mesh.create(); Mesh.box(wm, 0.8, 0.5, 0.3, [58, 63, 74], { emissive: true });
       R.add(wm, M4.translate(14, 1.2, 1.0));

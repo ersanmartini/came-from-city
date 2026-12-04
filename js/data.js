@@ -40,6 +40,8 @@ const ITEMS = {
   fiber:       { name: 'Fiber',    sell: 3,  type: 'mat' },
   flower:      { name: 'Wildflower', sell: 10, type: 'mat' },
   coffee:      { name: 'Coffee',   price: 40, sell: 15, type: 'use',  desc: 'Drink for +40 energy' },
+  egg:         { name: 'Egg',      sell: 20,  type: 'food' },
+  milk:        { name: 'Milk',     sell: 35,  type: 'food' },
   fertilizer:  { name: 'Fertilizer', sell: 30, type: 'use', desc: 'Apply to a crop: grows faster' },
   jam:         { name: 'Jam',      sell: 150, type: 'food' },
   pickles:     { name: 'Pickles',  sell: 90,  type: 'food' },
