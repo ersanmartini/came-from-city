@@ -4,14 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Petalbrook — Village Days</title>
+<title>Petalbrook 3D — Village Days</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="wrap">
-  <canvas id="game" width="640" height="360"></canvas>
+  <canvas id="game" width="480" height="270"></canvas>
 
-  <!-- HUD -->
   <div id="hud" class="hidden">
     <div id="hud-left">
       <div id="hud-day">Week 1 · Day 1 · Monday</div>
@@ -27,7 +26,6 @@
     <div id="hud-festival" class="hidden"></div>
   </div>
 
-  <!-- Touch controls -->
   <div id="controls" class="hidden">
     <div id="joystick"><div id="joy-knob"></div></div>
     <div id="btn-cluster">
@@ -37,7 +35,6 @@
     </div>
   </div>
 
-  <!-- Dialog box -->
   <div id="dialog" class="hidden">
     <canvas id="portrait" width="96" height="96"></canvas>
     <div id="dialog-main">
@@ -48,7 +45,6 @@
     </div>
   </div>
 
-  <!-- Generic modal -->
   <div id="modal" class="hidden">
     <div id="modal-box">
       <div id="modal-title"></div>
@@ -57,19 +53,17 @@
     </div>
   </div>
 
-  <!-- Title screen -->
   <div id="title-screen" class="screen">
-    <div id="logo">🌻 Petalbrook 🌻</div>
-    <div id="logo-sub">Village Days</div>
+    <div id="logo">🌻 Petalbrook 3D 🌻</div>
+    <div id="logo-sub">Village Days — now in 3D!</div>
     <div class="menu-col">
       <button class="menu-btn hidden" id="btn-continue">▶ Continue</button>
       <button class="menu-btn" id="btn-new">✚ New Game</button>
       <button class="menu-btn" id="btn-settings">⚙ Settings</button>
     </div>
-    <div id="title-hint">Tap to start · works best in a mobile browser</div>
+    <div id="title-hint">Drag to orbit camera · joystick to move · works in any mobile browser</div>
   </div>
 
-  <!-- Character select -->
   <div id="char-screen" class="screen hidden">
     <div class="screen-title">Who are you?</div>
     <input id="char-name" maxlength="12" placeholder="Your name" value="">
@@ -84,7 +78,6 @@
     </div>
   </div>
 
-  <!-- Settings -->
   <div id="settings-screen" class="screen hidden">
     <div class="screen-title">Settings</div>
     <div class="menu-col">
@@ -96,7 +89,6 @@
     </div>
   </div>
 
-  <!-- Pause menu -->
   <div id="pause-screen" class="screen hidden">
     <div class="screen-title">Paused</div>
     <div class="menu-col">
@@ -107,7 +99,6 @@
     </div>
   </div>
 
-  <!-- Intro cutscene -->
   <div id="intro-screen" class="screen hidden">
     <div id="intro-text"></div>
     <button class="menu-btn" id="btn-intro-next">Next ▶</button>
@@ -120,9 +111,10 @@
 <script src="js/sprites.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/voice.js"></script>
-<script src="js/world.js"></script>
+<script src="js/engine3d.js"></script>
+<script src="js/world3d.js"></script>
 <script src="js/ui.js"></script>
-<script src="js/game.js"></script>
-<script src="js/main.js"></script>
+<script src="js/game3d.js"></script>
+<script src="js/main3d.js"></script>
 </body>
 </html>
